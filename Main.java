@@ -1,138 +1,109 @@
-import java.util.ArrayList;
 import java.util.Scanner;
 // Interface
 interface Service {
     double calculateBill(int days, double rate);
 }
-// Parent Class (Inheritance)
-class Person {
-    private String name;
-    Person(String name) {
-        this.name = name;
-    }
-    public String getName() {
-        return name;
-    }
-}
-// Child Class (Inheritance)
-class Customer extends Person {
-    private int customerId;
-    Customer(String name, int customerId) {
-        super(name);
-        this.customerId = customerId;
-    }
-    public int getCustomerId() {
-        return customerId;
-    }
-}
 // Room Class (Encapsulation)
 class Room {
     private int roomNumber;
     private String roomType;
-    private double price;
+    private double pricePerDay;
     private boolean isAvailable;
-    // Default Constructor
-    Room() {
-        roomNumber = 0;
-        roomType = "None";
-        price = 0;
-        isAvailable = true;
-    }
-    // Parameterized Constructor
-    Room(int roomNumber, String roomType, double price) {
+    public Room(int roomNumber, String roomType, double pricePerDay) {
         this.roomNumber = roomNumber;
         this.roomType = roomType;
-        this.price = price;
+        this.pricePerDay = pricePerDay;
         this.isAvailable = true;
     }
-    // Copy Constructor
-    Room(Room r) {
-        this.roomNumber = r.roomNumber;
-        this.roomType = r.roomType;
-        this.price = r.price;
-        this.isAvailable = r.isAvailable;
-    }
-    // Getters and Setters
+    // Getters
     public int getRoomNumber() {
         return roomNumber;
     }
     public String getRoomType() {
         return roomType;
     }
-    public double getPrice() {
-        return price;
+    public double getPricePerDay() {
+        return pricePerDay;
     }
     public boolean isAvailable() {
         return isAvailable;
     }
+    // Setter
     public void setAvailable(boolean available) {
         isAvailable = available;
     }
 }
 // Hotel Class
 class Hotel implements Service {
-    ArrayList<Room> rooms = new ArrayList<>();
-    Hotel() {
-        rooms.add(new Room(101, "Single", 1000));
-        rooms.add(new Room(102, "Double", 2000));
-        rooms.add(new Room(103, "Deluxe", 3000));
+    private Room[][] rooms;
+    public Hotel() {
+        rooms = new Room[2][3];
+        // Floor 1
+        rooms[0][0] = new Room(101, "Single", 1000);
+        rooms[0][1] = new Room(102, "Double", 1500);
+        rooms[0][2] = new Room(103, "Deluxe", 2000);
+        // Floor 2
+        rooms[1][0] = new Room(201, "Single", 1000);
+        rooms[1][1] = new Room(202, "Double", 1500);
+        rooms[1][2] = new Room(203, "Deluxe", 2000);
     }
-    void displayRooms() {
-        System.out.println("\nRoom Details:");
-        for (Room r : rooms) {
-            System.out.println(
-                    "Room No: " + r.getRoomNumber() +
-                    " | Type: " + r.getRoomType() +
-                    " | Price: " + r.getPrice() +
-                    " | Available: " + r.isAvailable());
+    // Book Room
+    public void bookRoom(int floor, int roomIndex) {
+        if (rooms[floor][roomIndex].isAvailable()) {
+            rooms[floor][roomIndex].setAvailable(false);
+            System.out.println("Room "
+                    + rooms[floor][roomIndex].getRoomNumber()
+                    + " booked successfully.");
+        } else {
+            System.out.println("Room already occupied.");
         }
     }
-    void bookRoom(int roomNo) {
-        for (Room r : rooms) {
-            if (r.getRoomNumber() == roomNo) {
-                if (r.isAvailable()) {
-                    r.setAvailable(false);
-                    System.out.println("Room Booked Successfully!");
-                } else {
-                    System.out.println("Room Already Booked!");
-                }
-                return;
+    // Cancel Booking
+    public void cancelBooking(int floor, int roomIndex) {
+        rooms[floor][roomIndex].setAvailable(true);
+
+        System.out.println("Booking cancelled for Room "
+                + rooms[floor][roomIndex].getRoomNumber());
+    }
+  // Display Rooms
+    public void displayRooms() {
+        System.out.println("\n===== ROOM STATUS =====");
+        for (int i = 0; i < rooms.length; i++) {
+            System.out.println("\nFloor " + (i + 1));
+            for (int j = 0; j < rooms[i].length; j++) {
+                Room r = rooms[i][j];
+                System.out.println(
+                        "Room " + r.getRoomNumber()
+                        + " | Type: " + r.getRoomType()
+                        + " | Price: " + r.getPricePerDay()
+                        + " | Status: "
+                        + (r.isAvailable() ? "Available" : "Occupied"));
             }
         }
-        System.out.println("Room Not Found!");
     }
-    void cancelRoom(int roomNo) {
-        for (Room r : rooms) {
-            if (r.getRoomNumber() == roomNo) {
-                r.setAvailable(true);
-                System.out.println("Booking Cancelled!");
-                return;
-            }
-        }
-        System.out.println("Room Not Found!");
-    }
+    // Billing Method
     @Override
     public double calculateBill(int days, double rate) {
         double total = days * rate;
-        double tax = total * 0.10;
-        return total + tax;
+        double serviceCharge = total * 0.10;
+        return total + serviceCharge;
+    }
+    // Get Room Price
+    public double getRoomPrice(int floor, int roomIndex) {
+        return rooms[floor][roomIndex].getPricePerDay();
     }
 }
 // Main Class
-public class Main {
+public class Main{
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         Hotel hotel = new Hotel();
-        // Inheritance Demo
-        Customer c1 = new Customer("Akshara", 101);
-        System.out.println("Customer Name: " + c1.getName());
-        System.out.println("Customer ID: " + c1.getCustomerId());
         int choice;
         do {
-            System.out.println("\n===== HOTEL MANAGEMENT SYSTEM =====");
+            System.out.println("\n===== HOTEL ROOM RESERVATION SYSTEM =====");
             System.out.println("1. Display Rooms");
             System.out.println("2. Book Room");
-            System.out.println("3. Cancel Room");
+            System.out.println("3. Cancel Booking");
             System.out.println("4. Calculate Bill");
             System.out.println("5. Exit");
             System.out.print("Enter Choice: ");
@@ -141,35 +112,34 @@ public class Main {
                 case 1:
                     hotel.displayRooms();
                     break;
-
                 case 2:
-                    System.out.print("Enter Room Number: ");
-                    int roomNo = sc.nextInt();
-                    hotel.bookRoom(roomNo);
+                    System.out.print("Enter Floor (1-2): ");
+                    int floor = sc.nextInt() - 1;
+                    System.out.print("Enter Room Position (1-3): ");
+                    int room = sc.nextInt() - 1;
+                    hotel.bookRoom(floor, room);
                     break;
-
                 case 3:
-                    System.out.print("Enter Room Number: ");
-                    roomNo = sc.nextInt();
-                    hotel.cancelRoom(roomNo);
+                    System.out.print("Enter Floor (1-2): ");
+                    floor = sc.nextInt() - 1;
+                    System.out.print("Enter Room Position (1-3): ");
+                    room = sc.nextInt() - 1;
+                    hotel.cancelBooking(floor, room);
                     break;
-
                 case 4:
-                    System.out.print("Enter Days: ");
+                    System.out.print("Enter Floor (1-2): ");
+                    floor = sc.nextInt() - 1;
+                    System.out.print("Enter Room Position (1-3): ");
+                    room = sc.nextInt() - 1;
+                    System.out.print("Enter Number of Days: ");
                     int days = sc.nextInt();
-
-                    System.out.print("Enter Rate: ");
-                    double rate = sc.nextDouble();
-
+                    double rate = hotel.getRoomPrice(floor, room);
                     double bill = hotel.calculateBill(days, rate);
-
-                    System.out.println("Total Bill (including 10% tax): " + bill);
+                    System.out.println("Total Bill = ₹" + bill);
                     break;
-
                 case 5:
                     System.out.println("Thank You!");
                     break;
-
                 default:
                     System.out.println("Invalid Choice!");
             }
